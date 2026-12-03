@@ -1,1 +1,107 @@
 
+<!DOCTYPE html>
+<html>
+<head>
+    <title>IoT MQTT Dashboard</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #eaf0f6;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            max-width: 450px;
+            margin: auto;
+            border-radius: 15px;
+            box-shadow: 0 4px 12px #aaa;
+        }
+
+        h1 { color: #234; }
+
+        .value {
+            font-size: 40px;
+            color: #007bff;
+            margin: 20px;
+        }
+
+        button {
+            padding: 15px 35px;
+            border: none;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            border-radius: 8px;
+            margin: 10px;
+        }
+
+        .on { background: green; }
+        .off { background: red; }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>IoT MQTT Dashboard</h1>
+
+    <h3>Temperature Sensor</h3>
+
+    <div class="value">
+        <span id="temperature">--</span> °C
+    </div>
+
+    <h3>Device Control</h3>
+
+    <button class="on" onclick="control('ON')">
+        TURN ON
+    </button>
+
+    <button class="off" onclick="control('OFF')">
+        TURN OFF
+    </button>
+
+    <p id="status">Waiting for data...</p>
+
+</div>
+
+<script>
+    // Get sensor data every second
+    function updateSensor() {
+        fetch('/sensor')
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('temperature')
+                .innerText = data.temperature;
+        });
+    }
+
+    // Send commands to Flask
+    function control(command) {
+        fetch('/control', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                command: command
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('status').innerText =
+                data.status || data.error;
+        });
+    }
+
+    setInterval(updateSensor, 1000);
+    updateSensor();
+</script>
+
+</body>
+</html>
